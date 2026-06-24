@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LivestockDx — Expert Disease Diagnosis</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── Design Tokens ─────────────────────────────────────── */
+    :root {
+      --green-deep:    #1a4731;
+      --green-primary: #2d6a4f;
+      --green-mid:     #40916c;
+      --green-light:   #52b788;
+      --green-pale:    #d8f3dc;
+      --green-bg:      #f0faf3;
+
+      --amber:         #d97706;
+      --amber-light:   #fef3c7;
+      --amber-border:  #f59e0b;
+
+      --red-vivid:     #dc2626;
+      --red-light:     #fee2e2;
+
+      --soil:          #6b4c2a;
+      --soil-light:    #f5ede4;
+
+      --text-primary:  #111827;
+      --text-secondary:#374151;
+      --text-muted:    #6b7280;
+
+      --surface:       #ffffff;
+      --border:        #e5e7eb;
+      --border-strong: #d1d5db;
+
+      --radius-sm:  6px;
+      --radius-md:  12px;
+      --radius-lg:  20px;
+      --radius-xl:  28px;
+
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.10), 0 4px 12px rgba(0,0,0,0.06);
+
+      --font-display: 'Sora', sans-serif;
+      --font-body:    'Inter', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--green-bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ─── Header ─────────────────────────────────────────────── */
+    header {
+      background: var(--green-deep);
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 12px;
+    }
+
+    .logo-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 38px;
+      height: 38px;
+      background: var(--green-light);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .logo-text h1 {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .logo-text span {
+      font-size: 0.72rem;
+      color: var(--green-light);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .header-badge {
+      background: rgba(82,183,136,0.2);
+      border: 1px solid rgba(82,183,136,0.4);
+      color: var(--green-light);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* ─── Main Layout ─────────────────────────────────────────── */
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    /* ─── Hero Strip ──────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, var(--green-primary) 0%, var(--green-deep) 100%);
+      border-radius: var(--radius-xl);
+      padding: 36px 40px;
+      margin-bottom: 28px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: '🐄🐐🐖🐓';
+      position: absolute;
+      right: 32px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 2.4rem;
+      letter-spacing: 6px;
+      opacity: 0.35;
+    }
+
+    .hero h2 {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      font-size: 0.92rem;
+      opacity: 0.85;
+      max-width: 520px;
+    }
+
+    /* ─── Input Card ──────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      padding: 28px 32px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--green-mid);
+      margin-bottom: 20px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .hero { padding: 28px 24px; }
+      .hero::after { display: none; }
+      .card { padding: 20px; }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    select, textarea {
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+      width: 100%;
+    }
+
+    select:focus, textarea:focus {
+      border-color: var(--green-mid);
+      box-shadow: 0 0 0 3px rgba(64,145,108,0.15);
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.55;
+    }
+
+    textarea::placeholder { color: var(--text-muted); }
+
+    .hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* ─── Submit Button ───────────────────────────────────────── */
+    .btn-submit {
+      margin-top: 20px;
+      width: 100%;
+      background: var(--green-primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 13px 24px;
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.12s, box-shadow 0.18s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--green-mid);
+      box-shadow: 0 4px 16px rgba(45,106,79,0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:disabled {
+      background: var(--border-strong);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Loading spinner */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── Status Message ──────────────────────────────────────── */
+    .status-bar {
+      background: var(--amber-light);
+      border: 1px solid var(--amber-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      font-size: 0.84rem;
+      color: #92400e;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .status-bar.error {
+      background: var(--red-light);
+      border-color: var(--red-vivid);
+      color: var(--red-vivid);
+    }
+
+    /* ─── Results Section ─────────────────────────────────────── */
+    #results-section {
+      display: none;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .section-label {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .input-summary-pill {
+      background: var(--green-pale);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.76rem;
+      color: var(--green-deep);
+      font-weight: 500;
+    }
+
+    /* ─── Diagnosis Cards ─────────────────────────────────────── */
+    .diagnoses-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .dx-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: box-shadow 0.18s, transform 0.18s;
+      animation: slideUp 0.35s ease both;
+    }
+
+    .dx-card:nth-child(1) { animation-delay: 0.05s; }
+    .dx-card:nth-child(2) { animation-delay: 0.12s; }
+    .dx-card:nth-child(3) { animation-delay: 0.19s; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .dx-card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-2px);
+    }
+
+    /* Rank stripe */
+    .dx-card-header {
+      padding: 18px 24px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .rank-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .rank-1 { background: #fef3c7; color: #92400e; }
+    .rank-2 { background: var(--green-pale); color: var(--green-deep); }
+    .rank-3 { background: #f3f4f6; color: #374151; }
+
+    .dx-name-row {
+      flex: 1;
+    }
+
+    .dx-name {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .dx-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-severity-low      { background: var(--green-pale); color: var(--green-deep); }
+    .badge-severity-moderate { background: var(--amber-light); color: #92400e; }
+    .badge-severity-high     { background: #fee2e2; color: #991b1b; }
+    .badge-severity-critical { background: #fce7f3; color: #9d174d; }
+    .badge-severity-unknown  { background: #f3f4f6; color: #374151; }
+
+    .badge-vet {
+      background: var(--soil-light);
+      color: var(--soil);
+      border: 1px solid #d4a880;
+    }
+
+    /* ─── Confidence Bar ──────────────────────────────────────── */
+    .confidence-section {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .confidence-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .confidence-label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .confidence-pct {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .confidence-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .confidence-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Green < 50%, Amber 50–75%, Red > 75% */
+    .conf-low    { background: var(--green-light);  color: var(--green-deep); }
+    .conf-mid    { background: var(--amber-border);  color: #92400e; }
+    .conf-high   { background: var(--red-vivid);     color: var(--red-vivid); }
+
+    /* ─── Card Body ───────────────────────────────────────────── */
+    .dx-card-body {
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .dx-card-body { grid-template-columns: 1fr; }
+      .dx-card-header { padding: 14px 16px 12px; }
+      .confidence-section { padding: 12px 16px; }
+    }
+
+    .info-block h4 {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .causes-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .causes-list li {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .causes-list li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: var(--green-mid);
+      font-weight: 700;
+    }
+
+    .treatments-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      counter-reset: tx;
+    }
+
+    .treatments-list li {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      padding-left: 24px;
+      position: relative;
+      counter-increment: tx;
+    }
+
+    .treatments-list li::before {
+      content: counter(tx);
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 18px;
+      height: 18px;
+      background: var(--green-pale);
+      color: var(--green-deep);
+      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    /* ─── Vet Warning ─────────────────────────────────────────── */
+    .vet-warning {
+      margin: 0 24px 20px;
+      background: var(--soil-light);
+      border: 1px solid #d4a880;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--soil);
+      font-weight: 500;
+    }
+
+    /* ─── Fallback Card ───────────────────────────────────────── */
+    .dx-card.fallback {
+      border-color: var(--amber-border);
+      background: var(--amber-light);
+    }
+
+    .fallback .dx-card-header { border-bottom-color: var(--amber-border); }
+
+    /* ─── Disclaimer ──────────────────────────────────────────── */
+    .disclaimer {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--green-mid);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .disclaimer strong {
+      color: var(--text-secondary);
+    }
+
+    /* ─── Logs Panel ──────────────────────────────────────────── */
+    .logs-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding: 6px 0;
+      margin-top: 16px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .logs-toggle:hover { color: var(--green-primary); }
+
+    #logs-panel {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .log-table th {
+      background: var(--green-pale);
+      color: var(--green-deep);
+      padding: 8px 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .log-table td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+
+    .log-table tr:last-child td { border-bottom: none; }
+    .log-table tr:hover td { background: var(--green-bg); }
+  </style>
+</head>
+<body>
+
+<!-- ─── Header ───────────────────────────────────────────────── -->
+<header>
+  <div class="header-inner">
+    <a class="logo-mark" href="#">
+      <div class="logo-icon">🩺</div>
+      <div class="logo-text">
+        <h1>LivestockDx</h1>
+        <span>Expert Disease System</span>
+      </div>
+    </a>
+    <div class="header-badge">AI-Assisted · First Response</div>
+  </div>
+</header>
+
+<!-- ─── Main ─────────────────────────────────────────────────── -->
+<main>
+
+  <!-- Hero -->
+  <div class="hero">
+    <h2>Describe what you're seeing.<br>Get a ranked differential diagnosis.</h2>
+    <p>Powered by a veterinary knowledge base and AI symptom extraction. Select your animal and describe the symptoms in plain language.</p>
+  </div>
+
+  <!-- Input Card -->
+  <div class="card">
+    <div class="card-title">Symptom Input</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="animal-select">Animal Type</label>
+        <select id="animal-select">
+          <option value="cow">🐄 Cow / Cattle</option>
+          <option value="goat">🐐 Goat</option>
+          <option value="sheep">🐑 Sheep</option>
+          <option value="poultry">🐓 Poultry / Chicken</option>
+          <option value="pig">🐖 Pig / Swine</option>
+        </select>
+        <span class="hint">Select the species showing symptoms</span>
+      </div>
+
+      <div class="form-group">
+        <label for="symptom-input">Symptom Description</label>
+        <textarea
+          id="symptom-input"
+          placeholder="e.g. My cow has been coughing heavily for about 3 days. She has a runny nose, seems feverish, and isn't eating much. She appears tired and depressed."
+        ></textarea>
+        <span class="hint">Plain language is fine — describe what you see, hear, and notice</span>
+      </div>
+    </div>
+
+    <button class="btn-submit" id="submit-btn" onclick="submitDiagnosis()">
+      <span id="btn-text">Run Diagnosis</span>
+    </button>
+
+    <div class="status-bar" id="status-bar"></div>
+  </div>
+
+  <!-- ─── Results ─────────────────────────────────────────────── -->
+  <div id="results-section">
+
+    <div class="section-header">
+      <span class="section-label">Differential Diagnoses</span>
+      <span class="input-summary-pill" id="summary-pill"></span>
+    </div>
+
+    <div class="diagnoses-list" id="diagnoses-list"></div>
+
+    <div class="disclaimer" id="disclaimer-banner"></div>
+
+    <button class="logs-toggle" onclick="toggleLogs()">
+      📋 View recent diagnosis history
+    </button>
+
+    <div id="logs-panel">
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <div class="card-title" style="padding: 16px 20px 0; margin-bottom: 12px;">Recent Logs</div>
+        <div style="overflow-x: auto;">
+          <table class="log-table" id="log-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Animal</th>
+                <th>Top Diagnosis</th>
+                <th>Confidence</th>
+                <th>Symptoms</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+  /* ─────────────────────────────────────────────────────────────
+     CONFIG — change this if running the backend on a different host
+  ───────────────────────────────────────────────────────────── */
+  const API_BASE_URL = '';   // Empty string = same origin; set to e.g. 'http://localhost:8000' for dev
+
+  /* ─── State ──────────────────────────────────────────────────── */
+  let logsLoaded = false;
+  let logsVisible = false;
+
+  /* ─── Submit ─────────────────────────────────────────────────── */
+  async function submitDiagnosis() {
+    const animal = document.getElementById('animal-select').value;
+    const description = document.getElementById('symptom-input').value.trim();
+
+    if (!description || description.length < 10) {
+      showStatus('Please describe the symptoms in more detail (at least a few words).', 'error');
+      return;
+    }
+
+    setLoading(true);
+    hideStatus();
+    hideResults();
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/diagnose`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ description, animal_type: animal })
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: 'Unknown error' }));
+        throw new Error(err.detail || `HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      renderResults(data);
+
+    } catch (err) {
+      showStatus(`Diagnosis failed: ${err.message}`, 'error');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  /* ─── Render ─────────────────────────────────────────────────── */
+  function renderResults(data) {
+    const { input_summary, diagnoses, disclaimer } = data;
+
+    // Summary pill
+    const dur = input_summary.duration ? ` · ${input_summary.duration}d` : '';
+    document.getElementById('summary-pill').textContent =
+      `${capitalize(input_summary.animal)} · ${input_summary.symptoms.length} symptoms${dur}`;
+
+    // Cards
+    const list = document.getElementById('diagnoses-list');
+    list.innerHTML = '';
+
+    diagnoses.forEach(dx => {
+      list.appendChild(buildDxCard(dx));
+    });
+
+    // Disclaimer
+    document.getElementById('disclaimer-banner').innerHTML =
+      `<strong>⚠ Disclaimer:</strong> ${disclaimer}`;
+
+    // Show section
+    document.getElementById('results-section').style.display = 'block';
+    document.getElementById('results-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Reset logs state so they reload fresh
+    logsLoaded = false;
+  }
+
+  function buildDxCard(dx) {
+    const isFallback = dx.disease === 'No Confident Match Found';
+    const pct = Math.round(dx.confidence * 100);
+
+    // Confidence tier
+    let confClass, confColor;
+    if (pct > 75) { confClass = 'conf-high'; confColor = '#dc2626'; }
+    else if (pct >= 50) { confClass = 'conf-mid'; confColor = '#d97706'; }
+    else { confClass = 'conf-low'; confColor = '#2d6a4f'; }
+
+    const severityClass = `badge-severity-${dx.severity.toLowerCase()}`;
+    const severityLabel = dx.severity.charAt(0).toUpperCase() + dx.severity.slice(1);
+
+    const rankLabel = ['#1', '#2', '#3'][dx.rank - 1] || `#${dx.rank}`;
+    const rankClass = `rank-${Math.min(dx.rank, 3)}`;
+
+    const causesHtml = dx.causes.map(c => `<li>${escHtml(c)}</li>`).join('');
+    const txHtml = dx.treatments.map(t => `<li>${escHtml(t)}</li>`).join('');
+
+    const vetHtml = dx.vet_required ? `
+      <div class="vet-warning">
+        🩺 <strong>Veterinarian Required</strong> — Professional examination is strongly advised for this condition.
+      </div>` : '';
+
+    const fallbackClass = isFallback ? ' fallback' : '';
+
+    return htmlToElement(`
+      <div class="dx-card${fallbackClass}">
+        <div class="dx-card-header">
+          <div class="rank-badge ${rankClass}">${rankLabel}</div>
+          <div class="dx-name-row">
+            <div class="dx-name">${escHtml(dx.disease)}</div>
+            <div class="dx-badges">
+              <span class="badge ${severityClass}">⚡ ${severityLabel}</span>
+              ${dx.vet_required ? '<span class="badge badge-vet">🩺 Vet Required</span>' : ''}
+            </div>
+          </div>
+        </div>
+
+        ${!isFallback ? `
+        <div class="confidence-section">
+          <div class="confidence-label-row">
+            <span class="confidence-label">Symptom Match Confidence</span>
+            <span class="confidence-pct" style="color:${confColor}">${pct}%</span>
+          </div>
+          <div class="confidence-track">
+            <div class="confidence-fill ${confClass}" style="width:0%" data-target="${pct}%"></div>
+          </div>
+        </div>` : ''}
+
+        <div class="dx-card-body">
+          <div class="info-block">
+            <h4>Possible Causes</h4>
+            <ul class="causes-list">${causesHtml}</ul>
+          </div>
+          <div class="info-block">
+            <h4>Recommended Actions</h4>
+            <ol class="treatments-list">${txHtml}</ol>
+          </div>
+        </div>
+
+        ${vetHtml}
+      </div>
+    `);
+  }
+
+  /* Animate confidence bars after render */
+  function animateBars() {
+    document.querySelectorAll('.confidence-fill[data-target]').forEach(bar => {
+      const target = bar.getAttribute('data-target');
+      setTimeout(() => { bar.style.width = target; }, 80);
+    });
+  }
+
+  const _origRender = renderResults;
+  window.renderResults = function(data) {
+    _origRender(data);
+    requestAnimationFrame(animateBars);
+  };
+
+  /* ─── Logs ───────────────────────────────────────────────────── */
+  async function toggleLogs() {
+    const panel = document.getElementById('logs-panel');
+    logsVisible = !logsVisible;
+    panel.style.display = logsVisible ? 'block' : 'none';
+
+    if (logsVisible && !logsLoaded) {
+      await loadLogs();
+    }
+  }
+
+  async function loadLogs() {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/logs`);
+      const data = await res.json();
+      const tbody = document.getElementById('log-tbody');
+      tbody.innerHTML = '';
+
+      if (!data.logs || data.logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px">No diagnosis logs yet.</td></tr>';
+        return;
+      }
+
+      data.logs.forEach(log => {
+        const ts = log.timestamp ? new Date(log.timestamp).toLocaleString() : '—';
+        const confidence = log.confidence != null ? `${Math.round(log.confidence * 100)}%` : '—';
+        const symptoms = (log.extracted_symptoms || []).slice(0, 3).join(', ') +
+          (log.extracted_symptoms?.length > 3 ? '…' : '');
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${escHtml(ts)}</td>
+          <td>${capitalize(log.animal_type || '—')}</td>
+          <td>${escHtml(log.top_diagnosis || 'No match')}</td>
+          <td>${confidence}</td>
+          <td>${escHtml(symptoms || '—')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      logsLoaded = true;
+    } catch (e) {
+      console.error('Failed to load logs:', e);
+    }
+  }
+
+  /* ─── UI Helpers ─────────────────────────────────────────────── */
+  function setLoading(on) {
+    const btn = document.getElementById('submit-btn');
+    const text = document.getElementById('btn-text');
+    btn.disabled = on;
+
+    if (on) {
+      text.textContent = 'Analysing…';
+      const spinner = document.createElement('div');
+      spinner.className = 'spinner';
+      spinner.id = 'spinner';
+      btn.insertBefore(spinner, text);
+    } else {
+      text.textContent = 'Run Diagnosis';
+      const s = document.getElementById('spinner');
+      if (s) s.remove();
+    }
+  }
+
+  function showStatus(msg, type = 'info') {
+    const bar = document.getElementById('status-bar');
+    bar.textContent = msg;
+    bar.className = `status-bar ${type === 'error' ? 'error' : ''}`;
+    bar.style.display = 'block';
+  }
+
+  function hideStatus() {
+    document.getElementById('status-bar').style.display = 'none';
+  }
+
+  function hideResults() {
+    document.getElementById('results-section').style.display = 'none';
+  }
+
+  function htmlToElement(html) {
+    const t = document.createElement('div');
+    t.innerHTML = html.trim();
+    return t.firstChild;
+  }
+
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function capitalize(s) {
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+  }
+
+  /* ─── Allow Enter key in textarea via Ctrl+Enter ─────────────── */
+  document.getElementById('symptom-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.ctrlKey) submitDiagnosis();
+  });
+</script>
+</body>
+</html>
